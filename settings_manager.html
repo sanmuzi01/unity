@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统设置管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 25px;
+        }
+        .nav-tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            color: #666;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .nav-tab:hover {
+            color: #3498db;
+        }
+        .nav-tab.active {
+            color: #3498db;
+            border-bottom-color: #3498db;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .setting-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        .setting-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+        }
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+        .setting-label {
+            font-weight: 500;
+            color: #555;
+            min-width: 150px;
+        }
+        .setting-control {
+            flex: 1;
+            max-width: 400px;
+        }
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .slider {
+            flex: 1;
+            height: 8px;
+            border-radius: 4px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #3498db;
+            cursor: pointer;
+        }
+        .slider-value {
+            min-width: 50px;
+            text-align: right;
+            font-weight: bold;
+            color: #3498db;
+        }
+        select, input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 30px;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+        .toggle-switch input:checked + .toggle-slider {
+            background-color: #3498db;
+        }
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(30px);
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        .btn-success {
+            background-color: #27ae60;
+            color: white;
+        }
+        .btn-success:hover {
+            background-color: #229954;
+        }
+        .btn-warning {
+            background-color: #f39c12;
+            color: white;
+        }
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+        .message {
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        .info-box {
+            background-color: #e7f3ff;
+            border: 1px solid #b6d4fe;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #084298;
+        }
+        .quick-preset {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .preset-btn {
+            padding: 8px 16px;
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .preset-btn:hover {
+            background-color: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        .preset-btn.active {
+            background-color: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        @media (max-width: 768px) {
+            .setting-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .setting-control {
+                max-width: 100%;
+                width: 100%;
+            }
+            .nav-tab {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>系统设置管理</h1>
+
+        <div id="message"></div>
+
+        <div class="nav-tabs">
+            <div class="nav-tab active" onclick="switchTab('audio')">音频设置</div>
+            <div class="nav-tab" onclick="switchTab('graphics')">图像设置</div>
+            <div class="nav-tab" onclick="switchTab('gameplay')">游戏设置</div>
+            <div class="nav-tab" onclick="switchTab('language')">语言设置</div>
+            <div class="nav-tab" onclick="switchTab('keybindings')">按键设置</div>
+            <div class="nav-tab" onclick="switchTab('backup')">备份与恢复</div>
+        </div>
+
+        <form id="settingsForm">
+            <div id="audio" class="tab-content active">
+                <div class="setting-section">
+                    <h3>音量控制</h3>
+                    <div class="setting-row">
+                        <span class="setting-label">主音量</span>
+                        <div class="setting-control">
+                            <div class="slider-container">
+                                <input type="range" class="slider" id="masterVolume" min="0" max="100" value="80">
+                                <span class="slider-value" id="masterVolumeValue">80%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">音效音量</span>
+                        <div class="setting-control">
+                            <div class="slider-container">
+                                <input type="range" class="slider" id="sfxVolume" min="0" max="100" value="80">
+                                <span class="slider-value" id="sfxVolumeValue">80%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">音乐音量</span>
+                        <div class="setting-control">
+                            <div class="slider-container">
+                                <input type="range" class="slider" id="musicVolume" min="0" max="100" value="60">
+                                <span class="slider-value" id="musicVolumeValue">60%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="graphics" class="tab-content">
+                <div class="setting-section">
+                    <h3>图像质量</h3>
+                    <div class="setting-row">
+                        <span class="setting-label">画质等级</span>
+                        <div class="setting-control">
+                            <select id="qualityLevel">
+                                <option value="0">极低</option>
+                                <option value="1">低</option>
+                                <option value="2" selected>中</option>
+                                <option value="3">高</option>
+                                <option value="4">极高</option>
+                                <option value="5">极致</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">目标帧率</span>
+                        <div class="setting-control">
+                            <select id="targetFrameRate">
+                                <option value="30">30 FPS</option>
+                                <option value="60" selected>60 FPS</option>
+                                <option value="120">120 FPS</option>
+                                <option value="144">144 FPS</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">垂直同步</span>
+                        <div class="setting-control">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="vsyncEnabled" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">显示FPS</span>
+                        <div class="setting-control">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="showFPS">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="gameplay" class="tab-content">
+                <div class="setting-section">
+                    <h3>游戏难度</h3>
+                    <div class="setting-row">
+                        <span class="setting-label">难度级别</span>
+                        <div class="setting-control">
+                            <select id="difficultyLevel">
+                                <option value="1">简单</option>
+                                <option value="2" selected>中等</option>
+                                <option value="3">困难</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">显示教程</span>
+                        <div class="setting-control">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="showTutorial" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">启用粒子效果</span>
+                        <div class="setting-control">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="enableParticles" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">启用动画</span>
+                        <div class="setting-control">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="enableAnimations" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">鼠标灵敏度</span>
+                        <div class="setting-control">
+                            <div class="slider-container">
+                                <input type="range" class="slider" id="mouseSensitivity" min="10" max="300" value="100">
+                                <span class="slider-value" id="mouseSensitivityValue">1.0x</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="setting-section">
+                    <h3>预设方案</h3>
+                    <div class="quick-preset">
+                        <button type="button" class="preset-btn" onclick="applyPreset('low')">低配电脑</button>
+                        <button type="button" class="preset-btn" onclick="applyPreset('medium')">中等配置</button>
+                        <button type="button" class="preset-btn" onclick="applyPreset('high')">高配电脑</button>
+                        <button type="button" class="preset-btn" onclick="applyPreset('custom')">自定义</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="language" class="tab-content">
+                <div class="setting-section">
+                    <h3>语言设置</h3>
+                    <div class="info-box">
+                        选择游戏界面显示语言。更改后需要在游戏中重启或切换场景才能生效。
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">界面语言</span>
+                        <div class="setting-control">
+                            <select id="languageSelect">
+                                <option value="0" selected>中文</option>
+                                <option value="1">English</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="setting-section">
+                    <h3>自定义文本</h3>
+                    <div class="info-box">
+                        在此处添加游戏中使用的自定义文本，支持中英文双语。
+                    </div>
+                    <div id="customTexts">
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="addCustomText()" style="margin-top:10px;">添加自定义文本</button>
+                </div>
+            </div>
+
+            <div id="keybindings" class="tab-content">
+                <div class="setting-section">
+                    <h3>按键绑定</h3>
+                    <div class="info-box">
+                        点击输入框后按下要设置的键位。留空表示使用默认键位。
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">移动 - 前进</span>
+                        <div class="setting-control">
+                            <input type="text" id="keyForward" placeholder="W" readonly onclick="captureKey('keyForward')">
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">移动 - 后退</span>
+                        <div class="setting-control">
+                            <input type="text" id="keyBackward" placeholder="S" readonly onclick="captureKey('keyBackward')">
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">移动 - 左移</span>
+                        <div class="setting-control">
+                            <input type="text" id="keyLeft" placeholder="A" readonly onclick="captureKey('keyLeft')">
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">移动 - 右移</span>
+                        <div class="setting-control">
+                            <input type="text" id="keyRight" placeholder="D" readonly onclick="captureKey('keyRight')">
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">跳跃</span>
+                        <div class="setting-control">
+                            <input type="text" id="keyJump" placeholder="Space" readonly onclick="captureKey('keyJump')">
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">冲刺</span>
+                        <div class="setting-control">
+                            <input type="text" id="keySprint" placeholder="LeftShift" readonly onclick="captureKey('keySprint')">
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">交互</span>
+                        <div class="setting-control">
+                            <input type="text" id="keyInteract" placeholder="E" readonly onclick="captureKey('keyInteract')">
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">背包</span>
+                        <div class="setting-control">
+                            <input type="text" id="keyInventory" placeholder="I" readonly onclick="captureKey('keyInventory')">
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <span class="setting-label">暂停</span>
+                        <div class="setting-control">
+                            <input type="text" id="keyPause" placeholder="Escape" readonly onclick="captureKey('keyPause')">
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-warning" onclick="resetKeyBindings()">重置为默认键位</button>
+            </div>
+
+            <div id="backup" class="tab-content">
+                <div class="setting-section">
+                    <h3>备份设置</h3>
+                    <div class="info-box">
+                        导出当前设置为JSON文件，或从备份文件恢复设置。
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-top: 15px;">
+                        <button type="button" class="btn btn-primary" onclick="exportSettings()">导出设置</button>
+                        <button type="button" class="btn btn-success" onclick="document.getElementById('importFile').click()">导入设置</button>
+                        <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importSettings(event)">
+                    </div>
+                </div>
+
+                <div class="setting-section">
+                    <h3>恢复默认</h3>
+                    <div class="info-box" style="background-color: #fff3cd; border-color: #ffc107; color: #856404;">
+                        警告：此操作将清除所有自定义设置，恢复为默认值。
+                    </div>
+                    <button type="button" class="btn btn-danger" onclick="resetAllSettings()">恢复所有默认设置</button>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="loadSettings()">重置</button>
+                <button type="button" class="btn btn-primary" onclick="saveSettings()">保存设置</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        let currentSettings = {};
+        let captureField = null;
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.querySelector(`[onclick="switchTab('${tabId}')"]`).classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function initSliders() {
+            ['masterVolume', 'sfxVolume', 'musicVolume', 'mouseSensitivity'].forEach(id => {
+                const slider = document.getElementById(id);
+                const valueDisplay = document.getElementById(id + 'Value');
+                if (slider && valueDisplay) {
+                    slider.addEventListener('input', function() {
+                        if (id === 'mouseSensitivity') {
+                            valueDisplay.textContent = (this.value / 100).toFixed(1) + 'x';
+                        } else {
+                            valueDisplay.textContent = this.value + '%';
+                        }
+                    });
+                }
+            });
+        }
+
+        function loadSettings() {
+            fetch('get_settings.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        currentSettings = data.settings;
+                        applySettingsToUI(data.settings);
+                        showMessage('设置加载成功', 'success');
+                    } else {
+                        showMessage('加载默认设置', 'success');
+                        currentSettings = getDefaultSettings();
+                        applySettingsToUI(currentSettings);
+                    }
+                })
+                .catch(error => {
+                    showMessage('加载设置失败，使用默认设置', 'success');
+                    currentSettings = getDefaultSettings();
+                    applySettingsToUI(currentSettings);
+                });
+        }
+
+        function getDefaultSettings() {
+            return {
+                masterVolume: 80,
+                sfxVolume: 80,
+                musicVolume: 60,
+                qualityLevel: 2,
+                targetFrameRate: 60,
+                vsyncEnabled: true,
+                showFPS: false,
+                difficultyLevel: 2,
+                showTutorial: true,
+                enableParticles: true,
+                enableAnimations: true,
+                mouseSensitivity: 100,
+                language: 0,
+                customTexts: [],
+                keyBindings: {}
+            };
+        }
+
+        function applySettingsToUI(settings) {
+            document.getElementById('masterVolume').value = settings.masterVolume || 80;
+            document.getElementById('masterVolumeValue').textContent = settings.masterVolume + '%';
+
+            document.getElementById('sfxVolume').value = settings.sfxVolume || 80;
+            document.getElementById('sfxVolumeValue').textContent = settings.sfxVolume + '%';
+
+            document.getElementById('musicVolume').value = settings.musicVolume || 60;
+            document.getElementById('musicVolumeValue').textContent = settings.musicVolume + '%';
+
+            document.getElementById('qualityLevel').value = settings.qualityLevel || 2;
+            document.getElementById('targetFrameRate').value = settings.targetFrameRate || 60;
+            document.getElementById('vsyncEnabled').checked = settings.vsyncEnabled !== false;
+            document.getElementById('showFPS').checked = settings.showFPS === true;
+
+            document.getElementById('difficultyLevel').value = settings.difficultyLevel || 2;
+            document.getElementById('showTutorial').checked = settings.showTutorial !== false;
+            document.getElementById('enableParticles').checked = settings.enableParticles !== false;
+            document.getElementById('enableAnimations').checked = settings.enableAnimations !== false;
+
+            document.getElementById('mouseSensitivity').value = settings.mouseSensitivity || 100;
+            document.getElementById('mouseSensitivityValue').textContent = ((settings.mouseSensitivity || 100) / 100).toFixed(1) + 'x';
+
+            document.getElementById('languageSelect').value = settings.language || 0;
+
+            if (settings.keyBindings) {
+                document.getElementById('keyForward').value = settings.keyBindings.forward || '';
+                document.getElementById('keyBackward').value = settings.keyBindings.backward || '';
+                document.getElementById('keyLeft').value = settings.keyBindings.left || '';
+                document.getElementById('keyRight').value = settings.keyBindings.right || '';
+                document.getElementById('keyJump').value = settings.keyBindings.jump || '';
+                document.getElementById('keySprint').value = settings.keyBindings.sprint || '';
+                document.getElementById('keyInteract').value = settings.keyBindings.interact || '';
+                document.getElementById('keyInventory').value = settings.keyBindings.inventory || '';
+                document.getElementById('keyPause').value = settings.keyBindings.pause || '';
+            }
+        }
+
+        function collectSettingsFromUI() {
+            return {
+                masterVolume: parseInt(document.getElementById('masterVolume').value),
+                sfxVolume: parseInt(document.getElementById('sfxVolume').value),
+                musicVolume: parseInt(document.getElementById('musicVolume').value),
+                qualityLevel: parseInt(document.getElementById('qualityLevel').value),
+                targetFrameRate: parseInt(document.getElementById('targetFrameRate').value),
+                vsyncEnabled: document.getElementById('vsyncEnabled').checked,
+                showFPS: document.getElementById('showFPS').checked,
+                difficultyLevel: parseInt(document.getElementById('difficultyLevel').value),
+                showTutorial: document.getElementById('showTutorial').checked,
+                enableParticles: document.getElementById('enableParticles').checked,
+                enableAnimations: document.getElementById('enableAnimations').checked,
+                mouseSensitivity: parseInt(document.getElementById('mouseSensitivity').value),
+                language: parseInt(document.getElementById('languageSelect').value),
+                keyBindings: {
+                    forward: document.getElementById('keyForward').value,
+                    backward: document.getElementById('keyBackward').value,
+                    left: document.getElementById('keyLeft').value,
+                    right: document.getElementById('keyRight').value,
+                    jump: document.getElementById('keyJump').value,
+                    sprint: document.getElementById('keySprint').value,
+                    interact: document.getElementById('keyInteract').value,
+                    inventory: document.getElementById('keyInventory').value,
+                    pause: document.getElementById('keyPause').value
+                }
+            };
+        }
+
+        function saveSettings() {
+            const settings = collectSettingsFromUI();
+
+            fetch('save_settings.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(settings)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage('设置保存成功！', 'success');
+                } else {
+                    showMessage('设置保存失败: ' + data.message, 'error');
+                }
+            })
+            .catch(error => {
+                showMessage('保存出错: ' + error.message, 'error');
+            });
+        }
+
+        function showMessage(text, type) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = 'message ' + type;
+            setTimeout(() => { msg.className = 'message'; }, 3000);
+        }
+
+        function applyPreset(preset) {
+            const presets = {
+                low: {
+                    masterVolume: 60, sfxVolume: 60, musicVolume: 40,
+                    qualityLevel: 0, targetFrameRate: 30, vsyncEnabled: false,
+                    showFPS: false, difficultyLevel: 1, showTutorial: true,
+                    enableParticles: false, enableAnimations: false, mouseSensitivity: 80
+                },
+                medium: {
+                    masterVolume: 80, sfxVolume: 80, musicVolume: 60,
+                    qualityLevel: 2, targetFrameRate: 60, vsyncEnabled: true,
+                    showFPS: false, difficultyLevel: 2, showTutorial: true,
+                    enableParticles: true, enableAnimations: true, mouseSensitivity: 100
+                },
+                high: {
+                    masterVolume: 100, sfxVolume: 100, musicVolume: 80,
+                    qualityLevel: 5, targetFrameRate: 144, vsyncEnabled: true,
+                    showFPS: true, difficultyLevel: 3, showTutorial: false,
+                    enableParticles: true, enableAnimations: true, mouseSensitivity: 120
+                }
+            };
+
+            if (presets[preset]) {
+                const settings = { ...getDefaultSettings(), ...presets[preset] };
+                applySettingsToUI(settings);
+                showMessage(`已应用"${preset === 'low' ? '低配电脑' : preset === 'medium' ? '中等配置' : '高配电脑'}"预设`, 'success');
+            }
+        }
+
+        function captureKey(fieldId) {
+            if (captureField) {
+                document.getElementById(captureField).style.borderColor = '#ddd';
+            }
+            captureField = fieldId;
+            document.getElementById(fieldId).style.borderColor = '#3498db';
+            document.getElementById(fieldId).value = '请按键...';
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (captureField) {
+                e.preventDefault();
+                const keyName = e.key.length === 1 ? e.key.toUpperCase() : e.key;
+                document.getElementById(captureField).value = keyName;
+                document.getElementById(captureField).style.borderColor = '#ddd';
+                captureField = null;
+            }
+        });
+
+        function resetKeyBindings() {
+            document.getElementById('keyForward').value = 'W';
+            document.getElementById('keyBackward').value = 'S';
+            document.getElementById('keyLeft').value = 'A';
+            document.getElementById('keyRight').value = 'D';
+            document.getElementById('keyJump').value = 'Space';
+            document.getElementById('keySprint').value = 'LeftShift';
+            document.getElementById('keyInteract').value = 'E';
+            document.getElementById('keyInventory').value = 'I';
+            document.getElementById('keyPause').value = 'Escape';
+            showMessage('按键绑定已重置', 'success');
+        }
+
+        function exportSettings() {
+            const settings = collectSettingsFromUI();
+            const dataStr = JSON.stringify(settings, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'gamesettings_' + new Date().toISOString().slice(0,10) + '.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showMessage('设置已导出', 'success');
+        }
+
+        function importSettings(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const settings = JSON.parse(e.target.result);
+                    applySettingsToUI(settings);
+                    showMessage('设置已导入', 'success');
+                } catch (err) {
+                    showMessage('无效的设置文件', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetAllSettings() {
+            if (confirm('确定要恢复所有默认设置吗？此操作不可撤销。')) {
+                const defaults = getDefaultSettings();
+                applySettingsToUI(defaults);
+                showMessage('已恢复默认设置', 'success');
+            }
+        }
+
+        function addCustomText() {
+            const container = document.getElementById('customTexts');
+            const id = Date.now();
+            const div = document.createElement('div');
+            div.style.cssText = 'display: flex; gap: 10px; margin-bottom: 10px; align-items: center;';
+            div.innerHTML = `
+                <input type="text" placeholder="键名" style="width: 120px;">
+                <input type="text" placeholder="中文文本" style="flex: 1;">
+                <input type="text" placeholder="English" style="flex: 1;">
+                <button type="button" class="btn btn-danger" onclick="this.parentElement.remove()">删除</button>
+            `;
+            container.appendChild(div);
+        }
+
+        initSliders();
+        loadSettings();
+    </script>
+</body>
+</html>
